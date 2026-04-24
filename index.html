@@ -1,0 +1,3217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>机器人销售深度分析报告 - 2026 年 1-4 月</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 40px 20px; }
+        .container { max-width: 1600px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; text-align: center; }
+        .header h1 { font-size: 32px; margin-bottom: 15px; }
+        .header p { font-size: 14px; opacity: 0.95; }
+        .month-nav { display: flex; justify-content: center; gap: 15px; margin: 30px 0; flex-wrap: wrap; }
+        .month-btn { padding: 14px 28px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; background: #f0f0f0; color: #666; }
+        .month-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .month-btn.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .month-btn.jan { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #333; }
+        .month-btn.feb { background: linear-gradient(135deg, #fdcbf1 0%, #e6dee9 100%); color: #333; }
+        .month-btn.mar { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: #333; }
+        .month-btn.apr { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); color: #333; }
+        .content { padding: 40px; }
+        .section { margin-bottom: 40px; display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .section-title { font-size: 24px; color: #333; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 3px solid #667eea; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 12px; text-align: center; }
+        .stat-card .value { font-size: 36px; font-weight: bold; margin-bottom: 8px; }
+        .stat-card .label { font-size: 13px; opacity: 0.95; }
+        .stat-card.accent { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-card.green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .stat-card.orange { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 13px; }
+        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-weight: 600; }
+        tr:hover { background: #f5f5f5; }
+        .rank { display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; background: #667eea; color: white; font-weight: bold; margin-right: 8px; font-size: 12px; }
+        .rank.top-1 { background: #ffd700; color: #000; }
+        .rank.top-2 { background: #c0c0c0; color: #000; }
+        .rank.top-3 { background: #cd7f32; color: #000; }
+        .advice-badge { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+        .advice-key { background: #f8d7da; color: #721c24; }
+        .advice-normal { background: #d4edda; color: #155724; }
+        .advice-watch { background: #fff3cd; color: #856404; }
+        .footer { text-align: center; padding: 30px; background: #f8f9fa; color: #666; font-size: 13px; }
+        .chart-container { background: #f8f9fa; padding: 25px; border-radius: 12px; margin-bottom: 25px; }
+        .chart-wrapper { position: relative; height: 350px; }
+        .forecast-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 12px; margin-bottom: 25px; }
+        .forecast-box h3 { font-size: 18px; margin-bottom: 10px; }
+        .forecast-box p { font-size: 13px; opacity: 0.95; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 机器人销售深度分析报告</h1>
+            <p>数据统计周期：2026 年 1 月 - 4 月 20 日 | 生成时间：2026 年 4 月 23 日</p>
+        </div>
+
+        <div class="month-nav">
+            <button class="month-btn jan" onclick="switchMonth('jan')">📅 1 月</button>
+            <button class="month-btn feb" onclick="switchMonth('feb')">💝 2 月</button>
+            <button class="month-btn mar" onclick="switchMonth('mar')">🎉 3 月 (大促)</button>
+            <button class="month-btn apr active" onclick="switchMonth('apr')">📊 4 月 (1-20)</button>
+        </div>
+
+        <div class="content">
+            <div class="section active" id="overview">
+                <h2 class="section-title">📈 1-4 月销售趋势总览</h2>
+                <div class="chart-container">
+                    <div class="chart-wrapper">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="forecast-box">
+                    <h3>🔮 趋势分析与预测</h3>
+                    <p id="forecastText"></p>
+                </div>
+            </div>
+
+            <div class="section" id="jan">
+                <h2 class="section-title">📅 1 月销售明细</h2>
+                <div class="stats-grid" id="janStats">
+        <div class="stat-card"><div class="value">9,481</div><div class="label">订单数</div></div>
+        <div class="stat-card"><div class="value">10,850</div><div class="label">销量（件）</div></div>
+        <div class="stat-card orange"><div class="value">350.0</div><div class="label">日均销量</div></div>
+        
+        <div class="stat-card"><div class="value">998</div><div class="label">在售型号</div></div>
+    </div>
+                <div id="janTables">
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">📦 公司型号 Top 30</h3>
+        <table>
+            <thead><tr><th>排名</th><th>型号</th><th>销量</th><th>订单数</th><th>占比</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>C-1162 WH</strong></td>
+            <td>181</td>
+            <td>167</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>B0501A-BR</strong></td>
+            <td>151</td>
+            <td>142</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>C-1162 BK</strong></td>
+            <td>128</td>
+            <td>114</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>C-1162 DG</strong></td>
+            <td>127</td>
+            <td>101</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>C-1162 BKG</strong></td>
+            <td>118</td>
+            <td>113</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>C-1162 LG</strong></td>
+            <td>111</td>
+            <td>100</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>TB-101-5</strong></td>
+            <td>103</td>
+            <td>84</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>F-1280-16094-MWHGRT</strong></td>
+            <td>98</td>
+            <td>77</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">9</span></td>
+            <td><strong>F-1280-16094-MWHGR-L_B</strong></td>
+            <td>97</td>
+            <td>76</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">10</span></td>
+            <td><strong>C-1162 WHG</strong></td>
+            <td>96</td>
+            <td>93</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">11</span></td>
+            <td><strong>C-1162 WH-AM-2IN1</strong></td>
+            <td>83</td>
+            <td>77</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">12</span></td>
+            <td><strong>DT-1369-11476-DW-LEG</strong></td>
+            <td>79</td>
+            <td>77</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">13</span></td>
+            <td><strong>DT-1369-11476-DW-TOP</strong></td>
+            <td>79</td>
+            <td>77</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">14</span></td>
+            <td><strong>F-1548-2C-GL</strong></td>
+            <td>78</td>
+            <td>78</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">15</span></td>
+            <td><strong>BC-104-BRB-4IN1</strong></td>
+            <td>76</td>
+            <td>75</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">16</span></td>
+            <td><strong>B0501A-BR-6IN1</strong></td>
+            <td>76</td>
+            <td>72</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">17</span></td>
+            <td><strong>C-001WH-6IN1</strong></td>
+            <td>74</td>
+            <td>63</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">18</span></td>
+            <td><strong>F-1529-WH-14080</strong></td>
+            <td>70</td>
+            <td>61</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">19</span></td>
+            <td><strong>F-1280-2C-16094-L_B</strong></td>
+            <td>69</td>
+            <td>67</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">20</span></td>
+            <td><strong>TB-51</strong></td>
+            <td>69</td>
+            <td>59</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">21</span></td>
+            <td><strong>F-1280-2C-16094-T</strong></td>
+            <td>67</td>
+            <td>67</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">22</span></td>
+            <td><strong>TW-1200-G</strong></td>
+            <td>67</td>
+            <td>54</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">23</span></td>
+            <td><strong>SC-002-TP</strong></td>
+            <td>66</td>
+            <td>49</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">24</span></td>
+            <td><strong>B0502A-BR-4IN1</strong></td>
+            <td>61</td>
+            <td>51</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">25</span></td>
+            <td><strong>DT-PS-1331R-200100-HT-LEG</strong></td>
+            <td>59</td>
+            <td>59</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">26</span></td>
+            <td><strong>DT-PS-1331R-200100-HT-TOP</strong></td>
+            <td>59</td>
+            <td>59</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">27</span></td>
+            <td><strong>C-1162 LG-AM-2IN1</strong></td>
+            <td>58</td>
+            <td>57</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">28</span></td>
+            <td><strong>TB-71</strong></td>
+            <td>56</td>
+            <td>22</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">29</span></td>
+            <td><strong>BC-007-BKB-4IN1</strong></td>
+            <td>55</td>
+            <td>54</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">30</span></td>
+            <td><strong>F-1548-2C-PL</strong></td>
+            <td>54</td>
+            <td>54</td>
+            
+            
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">🌍 国家分布</h3>
+        <table>
+            <thead><tr><th>排名</th><th>国家</th><th>销量</th><th>订单数</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>US</strong></td>
+            <td>10,039</td>
+            <td>8,761</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>DE</strong></td>
+            <td>467</td>
+            <td>381</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>CA</strong></td>
+            <td>344</td>
+            <td>339</td>
+            
+            
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">👥 客户 Top 20</h3>
+        <table>
+            <thead><tr><th>排名</th><th>客户</th><th>销量</th><th>订单数</th><th>型号数</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>卡迪诺AMZ</strong></td>
+            <td>580</td>
+            <td>578</td>
+            <td>96</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>德融AMZ</strong></td>
+            <td>567</td>
+            <td>563</td>
+            <td>84</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>艾比克AMZ</strong></td>
+            <td>534</td>
+            <td>531</td>
+            <td>117</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>宝铂利AMZ</strong></td>
+            <td>510</td>
+            <td>486</td>
+            <td>83</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>Susan</strong></td>
+            <td>408</td>
+            <td>128</td>
+            <td>32</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>柏思诺AMZ</strong></td>
+            <td>390</td>
+            <td>380</td>
+            <td>90</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>BAIKUN</strong></td>
+            <td>390</td>
+            <td>101</td>
+            <td>46</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>卡蒂诺AMZ</strong></td>
+            <td>313</td>
+            <td>309</td>
+            <td>64</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">9</span></td>
+            <td><strong>新塘</strong></td>
+            <td>250</td>
+            <td>172</td>
+            <td>41</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">10</span></td>
+            <td><strong>德泰WF</strong></td>
+            <td>248</td>
+            <td>237</td>
+            <td>69</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">11</span></td>
+            <td><strong>诺捷WF</strong></td>
+            <td>242</td>
+            <td>219</td>
+            <td>68</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">12</span></td>
+            <td><strong>蓝创代发</strong></td>
+            <td>232</td>
+            <td>118</td>
+            <td>38</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">13</span></td>
+            <td><strong>途瑞祺WF</strong></td>
+            <td>213</td>
+            <td>200</td>
+            <td>51</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">14</span></td>
+            <td><strong>宁津诺捷AMZ</strong></td>
+            <td>208</td>
+            <td>203</td>
+            <td>68</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">15</span></td>
+            <td><strong>波菲特AMZ</strong></td>
+            <td>199</td>
+            <td>199</td>
+            <td>45</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">16</span></td>
+            <td><strong>东仕赢AMZ</strong></td>
+            <td>182</td>
+            <td>169</td>
+            <td>46</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">17</span></td>
+            <td><strong>东东严选AMZ</strong></td>
+            <td>171</td>
+            <td>168</td>
+            <td>23</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">18</span></td>
+            <td><strong>途瑞祺AMZ</strong></td>
+            <td>166</td>
+            <td>166</td>
+            <td>44</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">19</span></td>
+            <td><strong>LYX_HD2</strong></td>
+            <td>156</td>
+            <td>141</td>
+            <td>44</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">20</span></td>
+            <td><strong>莫拉德AMZ</strong></td>
+            <td>154</td>
+            <td>149</td>
+            <td>40</td>
+            
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">📋 负责人 Top 20</h3>
+        <table>
+            <thead><tr><th>排名</th><th>负责人</th><th>销量</th><th>订单数</th><th>效能</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>艾比克</strong></td>
+            <td>829</td>
+            <td>660</td>
+            
+            <td>1.26 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>陈江浩</strong></td>
+            <td>688</td>
+            <td>663</td>
+            
+            <td>1.04 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>李雅琪Emily</strong></td>
+            <td>656</td>
+            <td>653</td>
+            
+            <td>1.00 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>鲁丰齐</strong></td>
+            <td>645</td>
+            <td>641</td>
+            
+            <td>1.01 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>马婷</strong></td>
+            <td>614</td>
+            <td>589</td>
+            
+            <td>1.04 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>高宇航</strong></td>
+            <td>580</td>
+            <td>578</td>
+            
+            <td>1.00 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>许雪诺</strong></td>
+            <td>512</td>
+            <td>508</td>
+            
+            <td>1.01 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>赵广达</strong></td>
+            <td>442</td>
+            <td>436</td>
+            
+            <td>1.01 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">9</span></td>
+            <td><strong>王中华</strong></td>
+            <td>434</td>
+            <td>379</td>
+            
+            <td>1.15 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">10</span></td>
+            <td><strong>李浩</strong></td>
+            <td>404</td>
+            <td>313</td>
+            
+            <td>1.29 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">11</span></td>
+            <td><strong>邹雨欣</strong></td>
+            <td>342</td>
+            <td>282</td>
+            
+            <td>1.21 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">12</span></td>
+            <td><strong>刘玲玲</strong></td>
+            <td>304</td>
+            <td>271</td>
+            
+            <td>1.12 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">13</span></td>
+            <td><strong>李志伟</strong></td>
+            <td>245</td>
+            <td>228</td>
+            
+            <td>1.07 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">14</span></td>
+            <td><strong>赵薇</strong></td>
+            <td>242</td>
+            <td>235</td>
+            
+            <td>1.03 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">15</span></td>
+            <td><strong>龚晓圆</strong></td>
+            <td>242</td>
+            <td>219</td>
+            
+            <td>1.11 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">16</span></td>
+            <td><strong>李发东</strong></td>
+            <td>230</td>
+            <td>217</td>
+            
+            <td>1.06 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">17</span></td>
+            <td><strong>刘宝涛</strong></td>
+            <td>193</td>
+            <td>185</td>
+            
+            <td>1.04 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">18</span></td>
+            <td><strong>孟雷</strong></td>
+            <td>171</td>
+            <td>168</td>
+            
+            <td>1.02 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">19</span></td>
+            <td><strong>付钰源</strong></td>
+            <td>159</td>
+            <td>155</td>
+            
+            <td>1.03 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">20</span></td>
+            <td><strong>陈柏昊</strong></td>
+            <td>154</td>
+            <td>149</td>
+            
+            <td>1.03 件/单</td>
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">🛒 平台分布</h3>
+        <table>
+            <thead><tr><th>排名</th><th>平台</th><th>销量</th><th>订单数</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>Amazon</strong></td>
+            <td>5,471</td>
+            <td>5,374</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>DJ</strong></td>
+            <td>3,415</td>
+            <td>2,261</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>WF</strong></td>
+            <td>780</td>
+            <td>729</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>TM</strong></td>
+            <td>515</td>
+            <td>486</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>WM</strong></td>
+            <td>389</td>
+            <td>357</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>SH</strong></td>
+            <td>160</td>
+            <td>156</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>TK</strong></td>
+            <td>120</td>
+            <td>118</td>
+            
+            
+            
+            
+        </tr></tbody>
+        </table>
+    </div>
+            </div>
+
+            <div class="section" id="feb">
+                <h2 class="section-title">💝 2 月销售明细</h2>
+                <div class="stats-grid" id="febStats">
+        <div class="stat-card"><div class="value">10,462</div><div class="label">订单数</div></div>
+        <div class="stat-card"><div class="value">11,232</div><div class="label">销量（件）</div></div>
+        <div class="stat-card orange"><div class="value">401.1</div><div class="label">日均销量</div></div>
+        
+        <div class="stat-card"><div class="value">1057</div><div class="label">在售型号</div></div>
+    </div>
+                <div id="febTables">
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">📦 公司型号 Top 30</h3>
+        <table>
+            <thead><tr><th>排名</th><th>型号</th><th>销量</th><th>订单数</th><th>占比</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>B0501A-BR</strong></td>
+            <td>176</td>
+            <td>173</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>C-1162 WH</strong></td>
+            <td>136</td>
+            <td>135</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>C-1162 BK</strong></td>
+            <td>127</td>
+            <td>125</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>C-1162 LG</strong></td>
+            <td>125</td>
+            <td>119</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>C-1162 BKG</strong></td>
+            <td>115</td>
+            <td>109</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>F-1280-16094-MWHGR-L_B</strong></td>
+            <td>115</td>
+            <td>115</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>F-1280-16094-MWHGRT</strong></td>
+            <td>114</td>
+            <td>114</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>B0501A-BR-6IN1</strong></td>
+            <td>107</td>
+            <td>102</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">9</span></td>
+            <td><strong>DT-1369-11476-DW-TOP</strong></td>
+            <td>96</td>
+            <td>93</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">10</span></td>
+            <td><strong>DT-1369-11476-DW-LEG</strong></td>
+            <td>95</td>
+            <td>92</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">11</span></td>
+            <td><strong>TB-101-5</strong></td>
+            <td>95</td>
+            <td>68</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">12</span></td>
+            <td><strong>C-1162 WHG</strong></td>
+            <td>94</td>
+            <td>91</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">13</span></td>
+            <td><strong>F-1280-2C-16094-T</strong></td>
+            <td>82</td>
+            <td>80</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">14</span></td>
+            <td><strong>F-1280-2C-16094-L_B</strong></td>
+            <td>82</td>
+            <td>80</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">15</span></td>
+            <td><strong>C-1162 BK-AM-2IN1</strong></td>
+            <td>78</td>
+            <td>74</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">16</span></td>
+            <td><strong>F-1548-2C-GL</strong></td>
+            <td>78</td>
+            <td>77</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">17</span></td>
+            <td><strong>C-1162 WH-AM-2IN1</strong></td>
+            <td>76</td>
+            <td>75</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">18</span></td>
+            <td><strong>TW-1200-P</strong></td>
+            <td>75</td>
+            <td>62</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">19</span></td>
+            <td><strong>C-1162 DG</strong></td>
+            <td>70</td>
+            <td>66</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">20</span></td>
+            <td><strong>F-OC-16090-TRPT</strong></td>
+            <td>70</td>
+            <td>70</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">21</span></td>
+            <td><strong>TB-46</strong></td>
+            <td>64</td>
+            <td>52</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">22</span></td>
+            <td><strong>C-001WH-6IN1</strong></td>
+            <td>63</td>
+            <td>61</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">23</span></td>
+            <td><strong>C-1162 LG-AM-2IN1</strong></td>
+            <td>61</td>
+            <td>61</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">24</span></td>
+            <td><strong>TW-1200-G</strong></td>
+            <td>61</td>
+            <td>59</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">25</span></td>
+            <td><strong>B0501A-DG</strong></td>
+            <td>61</td>
+            <td>60</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">26</span></td>
+            <td><strong>F-1548-2C-PL</strong></td>
+            <td>61</td>
+            <td>61</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">27</span></td>
+            <td><strong>F-1529-WH-14080</strong></td>
+            <td>60</td>
+            <td>60</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">28</span></td>
+            <td><strong>F-OC-16090-BL</strong></td>
+            <td>60</td>
+            <td>60</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">29</span></td>
+            <td><strong>C-007-BK-4IN1</strong></td>
+            <td>59</td>
+            <td>54</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">30</span></td>
+            <td><strong>C-001WH-4IN1</strong></td>
+            <td>59</td>
+            <td>58</td>
+            
+            
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">🌍 国家分布</h3>
+        <table>
+            <thead><tr><th>排名</th><th>国家</th><th>销量</th><th>订单数</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>US</strong></td>
+            <td>10,244</td>
+            <td>9,582</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>DE</strong></td>
+            <td>675</td>
+            <td>577</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>CA</strong></td>
+            <td>313</td>
+            <td>303</td>
+            
+            
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">👥 客户 Top 20</h3>
+        <table>
+            <thead><tr><th>排名</th><th>客户</th><th>销量</th><th>订单数</th><th>型号数</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>艾比克AMZ</strong></td>
+            <td>635</td>
+            <td>634</td>
+            <td>140</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>德融AMZ</strong></td>
+            <td>579</td>
+            <td>575</td>
+            <td>75</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>宝铂利AMZ</strong></td>
+            <td>464</td>
+            <td>452</td>
+            <td>79</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>卡迪诺AMZ</strong></td>
+            <td>410</td>
+            <td>410</td>
+            <td>76</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>柏思诺AMZ</strong></td>
+            <td>388</td>
+            <td>381</td>
+            <td>98</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>卡蒂诺AMZ</strong></td>
+            <td>350</td>
+            <td>350</td>
+            <td>65</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>香港艾克彼德AMZ</strong></td>
+            <td>350</td>
+            <td>350</td>
+            <td>102</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>Susan</strong></td>
+            <td>316</td>
+            <td>200</td>
+            <td>38</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">9</span></td>
+            <td><strong>东仕赢AMZ</strong></td>
+            <td>302</td>
+            <td>299</td>
+            <td>62</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">10</span></td>
+            <td><strong>德泰WF</strong></td>
+            <td>280</td>
+            <td>268</td>
+            <td>75</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">11</span></td>
+            <td><strong>途瑞祺WF</strong></td>
+            <td>273</td>
+            <td>259</td>
+            <td>50</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">12</span></td>
+            <td><strong>诺捷WF</strong></td>
+            <td>271</td>
+            <td>236</td>
+            <td>82</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">13</span></td>
+            <td><strong>森雅AMZ</strong></td>
+            <td>227</td>
+            <td>222</td>
+            <td>44</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">14</span></td>
+            <td><strong>波菲特AMZ</strong></td>
+            <td>204</td>
+            <td>203</td>
+            <td>40</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">15</span></td>
+            <td><strong>东东严选AMZ</strong></td>
+            <td>203</td>
+            <td>196</td>
+            <td>29</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">16</span></td>
+            <td><strong>新塘</strong></td>
+            <td>193</td>
+            <td>136</td>
+            <td>50</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">17</span></td>
+            <td><strong>河南乐声AMZ</strong></td>
+            <td>189</td>
+            <td>189</td>
+            <td>62</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">18</span></td>
+            <td><strong>香港艾比克SH</strong></td>
+            <td>181</td>
+            <td>177</td>
+            <td>73</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">19</span></td>
+            <td><strong>莫拉德AMZ</strong></td>
+            <td>173</td>
+            <td>171</td>
+            <td>40</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">20</span></td>
+            <td><strong>百达丹顿AMZ</strong></td>
+            <td>166</td>
+            <td>155</td>
+            <td>59</td>
+            
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">📋 负责人 Top 20</h3>
+        <table>
+            <thead><tr><th>排名</th><th>负责人</th><th>销量</th><th>订单数</th><th>效能</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>李雅琪Emily</strong></td>
+            <td>894</td>
+            <td>893</td>
+            
+            <td>1.00 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>艾比克</strong></td>
+            <td>853</td>
+            <td>740</td>
+            
+            <td>1.15 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>陈江浩</strong></td>
+            <td>740</td>
+            <td>717</td>
+            
+            <td>1.03 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>马婷</strong></td>
+            <td>691</td>
+            <td>674</td>
+            
+            <td>1.03 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>鲁丰齐</strong></td>
+            <td>668</td>
+            <td>660</td>
+            
+            <td>1.01 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>许雪诺</strong></td>
+            <td>554</td>
+            <td>553</td>
+            
+            <td>1.00 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>王中华</strong></td>
+            <td>456</td>
+            <td>397</td>
+            
+            <td>1.15 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>赵广达</strong></td>
+            <td>451</td>
+            <td>451</td>
+            
+            <td>1.00 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">9</span></td>
+            <td><strong>高宇航</strong></td>
+            <td>411</td>
+            <td>411</td>
+            
+            <td>1.00 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">10</span></td>
+            <td><strong>邹雨欣</strong></td>
+            <td>411</td>
+            <td>294</td>
+            
+            <td>1.40 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">11</span></td>
+            <td><strong>赵薇</strong></td>
+            <td>342</td>
+            <td>335</td>
+            
+            <td>1.02 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">12</span></td>
+            <td><strong>李浩</strong></td>
+            <td>308</td>
+            <td>252</td>
+            
+            <td>1.22 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">13</span></td>
+            <td><strong>王立坤</strong></td>
+            <td>302</td>
+            <td>299</td>
+            
+            <td>1.01 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">14</span></td>
+            <td><strong>李发东</strong></td>
+            <td>293</td>
+            <td>279</td>
+            
+            <td>1.05 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">15</span></td>
+            <td><strong>龚晓圆</strong></td>
+            <td>271</td>
+            <td>236</td>
+            
+            <td>1.15 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">16</span></td>
+            <td><strong>刘宝涛</strong></td>
+            <td>256</td>
+            <td>247</td>
+            
+            <td>1.04 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">17</span></td>
+            <td><strong>李志伟</strong></td>
+            <td>246</td>
+            <td>225</td>
+            
+            <td>1.09 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">18</span></td>
+            <td><strong>刘玲玲</strong></td>
+            <td>240</td>
+            <td>220</td>
+            
+            <td>1.09 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">19</span></td>
+            <td><strong>孟雷</strong></td>
+            <td>203</td>
+            <td>196</td>
+            
+            <td>1.04 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">20</span></td>
+            <td><strong>何慧</strong></td>
+            <td>183</td>
+            <td>179</td>
+            
+            <td>1.02 件/单</td>
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">🛒 平台分布</h3>
+        <table>
+            <thead><tr><th>排名</th><th>平台</th><th>销量</th><th>订单数</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>Amazon</strong></td>
+            <td>5,888</td>
+            <td>5,819</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>DJ</strong></td>
+            <td>2,940</td>
+            <td>2,373</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>WF</strong></td>
+            <td>929</td>
+            <td>864</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>TM</strong></td>
+            <td>621</td>
+            <td>584</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>WM</strong></td>
+            <td>429</td>
+            <td>408</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>SH</strong></td>
+            <td>264</td>
+            <td>255</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>TK</strong></td>
+            <td>144</td>
+            <td>142</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>OTTO</strong></td>
+            <td>17</td>
+            <td>17</td>
+            
+            
+            
+            
+        </tr></tbody>
+        </table>
+    </div>
+            </div>
+
+            <div class="section" id="mar">
+                <h2 class="section-title">🎉 3 月销售明细（大促月）</h2>
+                <div class="stats-grid" id="marStats">
+        <div class="stat-card"><div class="value">15,265</div><div class="label">订单数</div></div>
+        <div class="stat-card"><div class="value">16,863</div><div class="label">销量（件）</div></div>
+        <div class="stat-card orange"><div class="value">544.0</div><div class="label">日均销量</div></div>
+        
+        <div class="stat-card"><div class="value">1173</div><div class="label">在售型号</div></div>
+    </div>
+                <div id="marTables">
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">📦 公司型号 Top 30</h3>
+        <table>
+            <thead><tr><th>排名</th><th>型号</th><th>销量</th><th>订单数</th><th>占比</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>C-1162 BK</strong></td>
+            <td>256</td>
+            <td>248</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>C-1162 WH</strong></td>
+            <td>237</td>
+            <td>228</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>B0501A-BR</strong></td>
+            <td>215</td>
+            <td>208</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>F-1280-2C-16094-T</strong></td>
+            <td>190</td>
+            <td>187</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>F-1280-2C-16094-L_B</strong></td>
+            <td>190</td>
+            <td>187</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>F-1280-16094-MWHGRT</strong></td>
+            <td>167</td>
+            <td>162</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>C-1162 WH-AM-2IN1</strong></td>
+            <td>167</td>
+            <td>151</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>F-1280-16094-MWHGR-L_B</strong></td>
+            <td>166</td>
+            <td>160</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">9</span></td>
+            <td><strong>C-1162 LG</strong></td>
+            <td>163</td>
+            <td>146</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">10</span></td>
+            <td><strong>SW-010-BK</strong></td>
+            <td>160</td>
+            <td>107</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">11</span></td>
+            <td><strong>C-1162 BK-AM-2IN1</strong></td>
+            <td>150</td>
+            <td>134</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">12</span></td>
+            <td><strong>C-1162 BKG</strong></td>
+            <td>140</td>
+            <td>139</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">13</span></td>
+            <td><strong>F-1548-2C-GL</strong></td>
+            <td>135</td>
+            <td>133</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">14</span></td>
+            <td><strong>C-1162 WHG</strong></td>
+            <td>133</td>
+            <td>129</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">15</span></td>
+            <td><strong>TB-101-5</strong></td>
+            <td>131</td>
+            <td>102</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">16</span></td>
+            <td><strong>C-1162 DG</strong></td>
+            <td>126</td>
+            <td>118</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">17</span></td>
+            <td><strong>DT-1369-11476-DW-TOP</strong></td>
+            <td>113</td>
+            <td>110</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">18</span></td>
+            <td><strong>DT-1369-11476-DW-LEG</strong></td>
+            <td>113</td>
+            <td>110</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">19</span></td>
+            <td><strong>B0501A-BR-6IN1</strong></td>
+            <td>103</td>
+            <td>101</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">20</span></td>
+            <td><strong>TW-1200-P</strong></td>
+            <td>98</td>
+            <td>76</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">21</span></td>
+            <td><strong>C-001WH-4IN1</strong></td>
+            <td>97</td>
+            <td>93</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">22</span></td>
+            <td><strong>F-1548-2C-PL</strong></td>
+            <td>94</td>
+            <td>94</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">23</span></td>
+            <td><strong>C-001GR-6IN1</strong></td>
+            <td>93</td>
+            <td>82</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">24</span></td>
+            <td><strong>C-1162 LG-AM-2IN1</strong></td>
+            <td>91</td>
+            <td>78</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">25</span></td>
+            <td><strong>C-007-BK-4IN1</strong></td>
+            <td>89</td>
+            <td>71</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">26</span></td>
+            <td><strong>TW-1200-G</strong></td>
+            <td>89</td>
+            <td>67</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">27</span></td>
+            <td><strong>TB-51</strong></td>
+            <td>87</td>
+            <td>56</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">28</span></td>
+            <td><strong>TB-71</strong></td>
+            <td>86</td>
+            <td>43</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">29</span></td>
+            <td><strong>TB-122</strong></td>
+            <td>82</td>
+            <td>69</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">30</span></td>
+            <td><strong>C-001BK-6IN1</strong></td>
+            <td>82</td>
+            <td>69</td>
+            
+            
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">🌍 国家分布</h3>
+        <table>
+            <thead><tr><th>排名</th><th>国家</th><th>销量</th><th>订单数</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>US</strong></td>
+            <td>15,504</td>
+            <td>14,114</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>DE</strong></td>
+            <td>928</td>
+            <td>733</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>CA</strong></td>
+            <td>431</td>
+            <td>418</td>
+            
+            
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">👥 客户 Top 20</h3>
+        <table>
+            <thead><tr><th>排名</th><th>客户</th><th>销量</th><th>订单数</th><th>型号数</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>艾比克WF</strong></td>
+            <td>758</td>
+            <td>682</td>
+            <td>79</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>德融AMZ</strong></td>
+            <td>737</td>
+            <td>723</td>
+            <td>78</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>艾比克AMZ</strong></td>
+            <td>683</td>
+            <td>679</td>
+            <td>143</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>宝铂利AMZ</strong></td>
+            <td>611</td>
+            <td>603</td>
+            <td>87</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>卡迪诺AMZ</strong></td>
+            <td>551</td>
+            <td>542</td>
+            <td>91</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>卡蒂诺AMZ</strong></td>
+            <td>542</td>
+            <td>540</td>
+            <td>73</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>柏思诺AMZ</strong></td>
+            <td>493</td>
+            <td>479</td>
+            <td>107</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>BAIKUN</strong></td>
+            <td>450</td>
+            <td>209</td>
+            <td>56</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">9</span></td>
+            <td><strong>香港鸿殿店TM</strong></td>
+            <td>434</td>
+            <td>397</td>
+            <td>150</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">10</span></td>
+            <td><strong>香港艾克彼德AMZ</strong></td>
+            <td>381</td>
+            <td>375</td>
+            <td>66</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">11</span></td>
+            <td><strong>东仕赢AMZ</strong></td>
+            <td>373</td>
+            <td>365</td>
+            <td>61</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">12</span></td>
+            <td><strong>德泰WF</strong></td>
+            <td>371</td>
+            <td>364</td>
+            <td>83</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">13</span></td>
+            <td><strong>诺捷WF</strong></td>
+            <td>364</td>
+            <td>332</td>
+            <td>91</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">14</span></td>
+            <td><strong>途瑞祺WF</strong></td>
+            <td>353</td>
+            <td>332</td>
+            <td>81</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">15</span></td>
+            <td><strong>途瑞祺AMZ</strong></td>
+            <td>343</td>
+            <td>343</td>
+            <td>57</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">16</span></td>
+            <td><strong>德融WF</strong></td>
+            <td>339</td>
+            <td>321</td>
+            <td>58</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">17</span></td>
+            <td><strong>蓝创代发</strong></td>
+            <td>330</td>
+            <td>207</td>
+            <td>48</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">18</span></td>
+            <td><strong>新塘</strong></td>
+            <td>286</td>
+            <td>229</td>
+            <td>55</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">19</span></td>
+            <td><strong>香港艾比克SH</strong></td>
+            <td>263</td>
+            <td>252</td>
+            <td>95</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">20</span></td>
+            <td><strong>东东严选AMZ</strong></td>
+            <td>256</td>
+            <td>250</td>
+            <td>34</td>
+            
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">📋 负责人 Top 20</h3>
+        <table>
+            <thead><tr><th>排名</th><th>负责人</th><th>销量</th><th>订单数</th><th>效能</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>邵尤超</strong></td>
+            <td>1,444</td>
+            <td>1,312</td>
+            
+            <td>1.10 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>李雅琪Emily</strong></td>
+            <td>1,268</td>
+            <td>1,263</td>
+            
+            <td>1.00 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>鲁丰齐</strong></td>
+            <td>907</td>
+            <td>893</td>
+            
+            <td>1.02 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>陈江浩</strong></td>
+            <td>876</td>
+            <td>849</td>
+            
+            <td>1.03 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>艾比克</strong></td>
+            <td>866</td>
+            <td>660</td>
+            
+            <td>1.31 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>王中华</strong></td>
+            <td>843</td>
+            <td>699</td>
+            
+            <td>1.21 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>马婷</strong></td>
+            <td>840</td>
+            <td>832</td>
+            
+            <td>1.01 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>许雪诺</strong></td>
+            <td>611</td>
+            <td>608</td>
+            
+            <td>1.00 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">9</span></td>
+            <td><strong>高宇航</strong></td>
+            <td>577</td>
+            <td>568</td>
+            
+            <td>1.02 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">10</span></td>
+            <td><strong>赵广达</strong></td>
+            <td>564</td>
+            <td>558</td>
+            
+            <td>1.01 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">11</span></td>
+            <td><strong>李浩</strong></td>
+            <td>480</td>
+            <td>394</td>
+            
+            <td>1.22 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">12</span></td>
+            <td><strong>张存</strong></td>
+            <td>434</td>
+            <td>397</td>
+            
+            <td>1.09 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">13</span></td>
+            <td><strong>何慧</strong></td>
+            <td>377</td>
+            <td>360</td>
+            
+            <td>1.05 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">14</span></td>
+            <td><strong>王立坤</strong></td>
+            <td>373</td>
+            <td>365</td>
+            
+            <td>1.02 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">15</span></td>
+            <td><strong>李发东</strong></td>
+            <td>371</td>
+            <td>348</td>
+            
+            <td>1.07 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">16</span></td>
+            <td><strong>杨娇娇</strong></td>
+            <td>366</td>
+            <td>362</td>
+            
+            <td>1.01 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">17</span></td>
+            <td><strong>龚晓圆</strong></td>
+            <td>364</td>
+            <td>332</td>
+            
+            <td>1.10 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">18</span></td>
+            <td><strong>刘玲玲</strong></td>
+            <td>342</td>
+            <td>308</td>
+            
+            <td>1.11 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">19</span></td>
+            <td><strong>李志伟</strong></td>
+            <td>319</td>
+            <td>255</td>
+            
+            <td>1.25 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">20</span></td>
+            <td><strong>邹雨欣</strong></td>
+            <td>293</td>
+            <td>253</td>
+            
+            <td>1.16 件/单</td>
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">🛒 平台分布</h3>
+        <table>
+            <thead><tr><th>排名</th><th>平台</th><th>销量</th><th>订单数</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>Amazon</strong></td>
+            <td>7,686</td>
+            <td>7,546</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>DJ</strong></td>
+            <td>4,186</td>
+            <td>3,064</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>WF</strong></td>
+            <td>2,696</td>
+            <td>2,495</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>TM</strong></td>
+            <td>726</td>
+            <td>659</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>WM</strong></td>
+            <td>680</td>
+            <td>641</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>SH</strong></td>
+            <td>432</td>
+            <td>412</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>TK</strong></td>
+            <td>403</td>
+            <td>399</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>OTTO</strong></td>
+            <td>54</td>
+            <td>49</td>
+            
+            
+            
+            
+        </tr></tbody>
+        </table>
+    </div>
+            </div>
+
+            <div class="section" id="apr">
+                <h2 class="section-title">📊 4 月销售明细（4.1-4.20）</h2>
+                <div class="stats-grid" id="aprStats">
+        <div class="stat-card"><div class="value">8,580</div><div class="label">订单数</div></div>
+        <div class="stat-card"><div class="value">9,451</div><div class="label">销量（件）</div></div>
+        <div class="stat-card orange"><div class="value">472.6</div><div class="label">日均销量</div></div>
+        <div class="stat-card accent"><div class="value">14,413</div><div class="label">4 月预测</div></div>
+        <div class="stat-card green"><div class="value">52.5%</div><div class="label">预计增长</div></div>
+        <div class="stat-card"><div class="value">1129</div><div class="label">在售型号</div></div>
+    </div>
+                <div id="aprTables">
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">📦 公司型号 Top 30</h3>
+        <table>
+            <thead><tr><th>排名</th><th>型号</th><th>销量</th><th>订单数</th><th>预测</th><th>备货</th><th>建议</th><th>占比</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>C-1162 WH</strong></td>
+            <td>157</td>
+            <td>152</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">239</td><td style="color:#28a745;font-weight:bold">275</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>1.7%</td>
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>B0501A-BR</strong></td>
+            <td>148</td>
+            <td>125</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">226</td><td style="color:#28a745;font-weight:bold">260</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>1.6%</td>
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>C-1162 BK</strong></td>
+            <td>139</td>
+            <td>117</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">212</td><td style="color:#28a745;font-weight:bold">244</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>1.5%</td>
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>F-1280-16094-MWHGRT</strong></td>
+            <td>115</td>
+            <td>99</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">175</td><td style="color:#28a745;font-weight:bold">201</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>1.2%</td>
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>F-1280-16094-MWHGR-L_B</strong></td>
+            <td>113</td>
+            <td>98</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">172</td><td style="color:#28a745;font-weight:bold">198</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>1.2%</td>
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>C-1162 LG</strong></td>
+            <td>102</td>
+            <td>93</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">156</td><td style="color:#28a745;font-weight:bold">179</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>1.1%</td>
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>C-1162 BKG</strong></td>
+            <td>102</td>
+            <td>88</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">156</td><td style="color:#28a745;font-weight:bold">179</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>1.1%</td>
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>C-1162 WH-AM-2IN1</strong></td>
+            <td>102</td>
+            <td>93</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">156</td><td style="color:#28a745;font-weight:bold">179</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>1.1%</td>
+        </tr><tr>
+            <td><span class="rank ">9</span></td>
+            <td><strong>C-1162 DG</strong></td>
+            <td>78</td>
+            <td>75</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">119</td><td style="color:#28a745;font-weight:bold">137</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.8%</td>
+        </tr><tr>
+            <td><span class="rank ">10</span></td>
+            <td><strong>B0501A-BR-6IN1</strong></td>
+            <td>73</td>
+            <td>71</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">111</td><td style="color:#28a745;font-weight:bold">128</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.8%</td>
+        </tr><tr>
+            <td><span class="rank ">11</span></td>
+            <td><strong>F-1280-2C-16094-L_B</strong></td>
+            <td>69</td>
+            <td>69</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">105</td><td style="color:#28a745;font-weight:bold">121</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.7%</td>
+        </tr><tr>
+            <td><span class="rank ">12</span></td>
+            <td><strong>F-1548-2C-GL</strong></td>
+            <td>68</td>
+            <td>68</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">104</td><td style="color:#28a745;font-weight:bold">120</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.7%</td>
+        </tr><tr>
+            <td><span class="rank ">13</span></td>
+            <td><strong>C-1162 BK-AM-2IN1</strong></td>
+            <td>68</td>
+            <td>58</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">104</td><td style="color:#28a745;font-weight:bold">120</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.7%</td>
+        </tr><tr>
+            <td><span class="rank ">14</span></td>
+            <td><strong>F-1280-2C-16094-T</strong></td>
+            <td>65</td>
+            <td>65</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">99</td><td style="color:#28a745;font-weight:bold">114</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.7%</td>
+        </tr><tr>
+            <td><span class="rank ">15</span></td>
+            <td><strong>C-1162 LG-AM-2IN1</strong></td>
+            <td>63</td>
+            <td>52</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">96</td><td style="color:#28a745;font-weight:bold">110</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.7%</td>
+        </tr><tr>
+            <td><span class="rank ">16</span></td>
+            <td><strong>TB-101-5</strong></td>
+            <td>61</td>
+            <td>59</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">93</td><td style="color:#28a745;font-weight:bold">107</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.6%</td>
+        </tr><tr>
+            <td><span class="rank ">17</span></td>
+            <td><strong>TB-107</strong></td>
+            <td>57</td>
+            <td>57</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">87</td><td style="color:#28a745;font-weight:bold">100</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.6%</td>
+        </tr><tr>
+            <td><span class="rank ">18</span></td>
+            <td><strong>BC-1162-WHL-2IN1</strong></td>
+            <td>54</td>
+            <td>48</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">82</td><td style="color:#28a745;font-weight:bold">94</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.6%</td>
+        </tr><tr>
+            <td><span class="rank ">19</span></td>
+            <td><strong>TB-122</strong></td>
+            <td>52</td>
+            <td>36</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">79</td><td style="color:#28a745;font-weight:bold">91</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.6%</td>
+        </tr><tr>
+            <td><span class="rank ">20</span></td>
+            <td><strong>C-1162 WHG</strong></td>
+            <td>52</td>
+            <td>49</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">79</td><td style="color:#28a745;font-weight:bold">91</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.6%</td>
+        </tr><tr>
+            <td><span class="rank ">21</span></td>
+            <td><strong>BC-007-BKB-2IN1</strong></td>
+            <td>49</td>
+            <td>37</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">75</td><td style="color:#28a745;font-weight:bold">86</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.5%</td>
+        </tr><tr>
+            <td><span class="rank ">22</span></td>
+            <td><strong>F-1529-WH-14080</strong></td>
+            <td>48</td>
+            <td>48</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">73</td><td style="color:#28a745;font-weight:bold">84</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.5%</td>
+        </tr><tr>
+            <td><span class="rank ">23</span></td>
+            <td><strong>TB-46</strong></td>
+            <td>48</td>
+            <td>40</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">73</td><td style="color:#28a745;font-weight:bold">84</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.5%</td>
+        </tr><tr>
+            <td><span class="rank ">24</span></td>
+            <td><strong>B0502A-BR-4IN1</strong></td>
+            <td>47</td>
+            <td>43</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">72</td><td style="color:#28a745;font-weight:bold">83</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.5%</td>
+        </tr><tr>
+            <td><span class="rank ">25</span></td>
+            <td><strong>C-1162 DG-AM-2IN1</strong></td>
+            <td>46</td>
+            <td>40</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">70</td><td style="color:#28a745;font-weight:bold">81</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.5%</td>
+        </tr><tr>
+            <td><span class="rank ">26</span></td>
+            <td><strong>SW-020-AY</strong></td>
+            <td>46</td>
+            <td>40</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">70</td><td style="color:#28a745;font-weight:bold">81</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.5%</td>
+        </tr><tr>
+            <td><span class="rank ">27</span></td>
+            <td><strong>TW-1200-B</strong></td>
+            <td>46</td>
+            <td>42</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">70</td><td style="color:#28a745;font-weight:bold">81</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.5%</td>
+        </tr><tr>
+            <td><span class="rank ">28</span></td>
+            <td><strong>C-001WH-4IN1</strong></td>
+            <td>46</td>
+            <td>46</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">70</td><td style="color:#28a745;font-weight:bold">81</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.5%</td>
+        </tr><tr>
+            <td><span class="rank ">29</span></td>
+            <td><strong>DT-1369-11476-DW-TOP</strong></td>
+            <td>46</td>
+            <td>45</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">70</td><td style="color:#28a745;font-weight:bold">81</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.5%</td>
+        </tr><tr>
+            <td><span class="rank ">30</span></td>
+            <td><strong>TW-1200-G</strong></td>
+            <td>46</td>
+            <td>41</td>
+            
+            
+            <td style="color:#667eea;font-weight:bold">70</td><td style="color:#28a745;font-weight:bold">81</td><td><span class="advice-badge advice-key">正常备货</span></td>
+            <td>0.5%</td>
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">🌍 国家分布</h3>
+        <table>
+            <thead><tr><th>排名</th><th>国家</th><th>销量</th><th>订单数</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>US</strong></td>
+            <td>8,582</td>
+            <td>7,811</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>DE</strong></td>
+            <td>615</td>
+            <td>536</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>CA</strong></td>
+            <td>254</td>
+            <td>233</td>
+            
+            
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">👥 客户 Top 20</h3>
+        <table>
+            <thead><tr><th>排名</th><th>客户</th><th>销量</th><th>订单数</th><th>型号数</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>艾比克美国WF</strong></td>
+            <td>579</td>
+            <td>500</td>
+            <td>80</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>德融AMZ</strong></td>
+            <td>425</td>
+            <td>413</td>
+            <td>58</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>艾比克AMZ</strong></td>
+            <td>366</td>
+            <td>360</td>
+            <td>100</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>卡迪诺AMZ</strong></td>
+            <td>354</td>
+            <td>337</td>
+            <td>68</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>卡蒂诺AMZ</strong></td>
+            <td>338</td>
+            <td>335</td>
+            <td>69</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>途瑞祺WF</strong></td>
+            <td>275</td>
+            <td>262</td>
+            <td>68</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>香港鸿殿店TM</strong></td>
+            <td>272</td>
+            <td>243</td>
+            <td>121</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>香港木汀AMZ</strong></td>
+            <td>260</td>
+            <td>252</td>
+            <td>71</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">9</span></td>
+            <td><strong>德泰WF</strong></td>
+            <td>241</td>
+            <td>235</td>
+            <td>69</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">10</span></td>
+            <td><strong>东仕赢AMZ</strong></td>
+            <td>227</td>
+            <td>220</td>
+            <td>50</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">11</span></td>
+            <td><strong>宝铂利AMZ</strong></td>
+            <td>220</td>
+            <td>204</td>
+            <td>61</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">12</span></td>
+            <td><strong>德融美国WF</strong></td>
+            <td>200</td>
+            <td>183</td>
+            <td>52</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">13</span></td>
+            <td><strong>Susan</strong></td>
+            <td>187</td>
+            <td>83</td>
+            <td>40</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">14</span></td>
+            <td><strong>诺捷WF</strong></td>
+            <td>174</td>
+            <td>161</td>
+            <td>68</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">15</span></td>
+            <td><strong>香港致诚店TM</strong></td>
+            <td>168</td>
+            <td>150</td>
+            <td>70</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">16</span></td>
+            <td><strong>柏思诺店WM</strong></td>
+            <td>166</td>
+            <td>156</td>
+            <td>69</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">17</span></td>
+            <td><strong>香港艾克彼德AMZ</strong></td>
+            <td>162</td>
+            <td>161</td>
+            <td>57</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">18</span></td>
+            <td><strong>森雅AMZ</strong></td>
+            <td>161</td>
+            <td>161</td>
+            <td>53</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">19</span></td>
+            <td><strong>BAIKUN</strong></td>
+            <td>152</td>
+            <td>60</td>
+            <td>30</td>
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">20</span></td>
+            <td><strong>蓝创代发</strong></td>
+            <td>151</td>
+            <td>124</td>
+            <td>58</td>
+            
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">📋 负责人 Top 20</h3>
+        <table>
+            <thead><tr><th>排名</th><th>负责人</th><th>销量</th><th>订单数</th><th>效能</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>邵尤超</strong></td>
+            <td>793</td>
+            <td>694</td>
+            
+            <td>1.14 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>艾比克</strong></td>
+            <td>721</td>
+            <td>603</td>
+            
+            <td>1.20 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>李雅琪Emily</strong></td>
+            <td>648</td>
+            <td>642</td>
+            
+            <td>1.01 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>鲁丰齐</strong></td>
+            <td>494</td>
+            <td>482</td>
+            
+            <td>1.02 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>王中华</strong></td>
+            <td>482</td>
+            <td>414</td>
+            
+            <td>1.16 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>杨娇娇</strong></td>
+            <td>475</td>
+            <td>460</td>
+            
+            <td>1.03 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>李浩</strong></td>
+            <td>407</td>
+            <td>270</td>
+            
+            <td>1.51 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>高宇航</strong></td>
+            <td>384</td>
+            <td>366</td>
+            
+            <td>1.05 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">9</span></td>
+            <td><strong>马婷</strong></td>
+            <td>381</td>
+            <td>365</td>
+            
+            <td>1.04 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">10</span></td>
+            <td><strong>许雪诺</strong></td>
+            <td>338</td>
+            <td>335</td>
+            
+            <td>1.01 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">11</span></td>
+            <td><strong>陈江浩</strong></td>
+            <td>306</td>
+            <td>296</td>
+            
+            <td>1.03 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">12</span></td>
+            <td><strong>邹雨欣</strong></td>
+            <td>298</td>
+            <td>181</td>
+            
+            <td>1.65 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">13</span></td>
+            <td><strong>李发东</strong></td>
+            <td>292</td>
+            <td>277</td>
+            
+            <td>1.05 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">14</span></td>
+            <td><strong>赵广达</strong></td>
+            <td>285</td>
+            <td>282</td>
+            
+            <td>1.01 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">15</span></td>
+            <td><strong>张存</strong></td>
+            <td>272</td>
+            <td>243</td>
+            
+            <td>1.12 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">16</span></td>
+            <td><strong>李志伟</strong></td>
+            <td>270</td>
+            <td>228</td>
+            
+            <td>1.18 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">17</span></td>
+            <td><strong>刘玲玲</strong></td>
+            <td>247</td>
+            <td>230</td>
+            
+            <td>1.07 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">18</span></td>
+            <td><strong>王立坤</strong></td>
+            <td>227</td>
+            <td>220</td>
+            
+            <td>1.03 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">19</span></td>
+            <td><strong>龚晓圆</strong></td>
+            <td>174</td>
+            <td>161</td>
+            
+            <td>1.08 件/单</td>
+            
+            
+        </tr><tr>
+            <td><span class="rank ">20</span></td>
+            <td><strong>费禹铭</strong></td>
+            <td>168</td>
+            <td>150</td>
+            
+            <td>1.12 件/单</td>
+            
+            
+        </tr></tbody>
+        </table>
+    
+        <h3 style="font-size: 18px; margin: 25px 0 15px; color: #667eea;">🛒 平台分布</h3>
+        <table>
+            <thead><tr><th>排名</th><th>平台</th><th>销量</th><th>订单数</th></tr></thead>
+            <tbody><tr>
+            <td><span class="rank top-1">1</span></td>
+            <td><strong>Amazon</strong></td>
+            <td>4,321</td>
+            <td>4,171</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-2">2</span></td>
+            <td><strong>DJ</strong></td>
+            <td>2,283</td>
+            <td>1,791</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank top-3">3</span></td>
+            <td><strong>WF</strong></td>
+            <td>1,565</td>
+            <td>1,428</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">4</span></td>
+            <td><strong>TM</strong></td>
+            <td>540</td>
+            <td>480</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">5</span></td>
+            <td><strong>WM</strong></td>
+            <td>457</td>
+            <td>437</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">6</span></td>
+            <td><strong>SH</strong></td>
+            <td>188</td>
+            <td>179</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">7</span></td>
+            <td><strong>TK</strong></td>
+            <td>65</td>
+            <td>65</td>
+            
+            
+            
+            
+        </tr><tr>
+            <td><span class="rank ">8</span></td>
+            <td><strong>OTTO</strong></td>
+            <td>32</td>
+            <td>29</td>
+            
+            
+            
+            
+        </tr></tbody>
+        </table>
+    </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>数据来源：机器人分析.xlsx | 统计周期：2026 年 1 月 -4 月 20 日 | 生成时间：2026 年 4 月 23 日</p>
+        </div>
+    </div>
+
+    <script>
+        const monthlyData = [{"month":"1 月","orders":9481,"quantity":10850},{"month":"2 月","orders":10462,"quantity":11232},{"month":"3 月","orders":15265,"quantity":16863},{"month":"4 月 (1-20)","orders":8580,"quantity":9451}];
+        
+        document.getElementById('forecastText').innerHTML = '<strong>1 月 → 2 月：</strong>增长 3.5%（春节因素影响）<br><strong>2 月 → 3 月：</strong>增长 50.1%（3 月大促带动爆发式增长）<br><strong>3 月 → 4 月预测：</strong>预计 -14.5%（大促后回落至正常水平）<br><br><strong>4 月全月预测：</strong>14,413 件（基于前 20 天数据推算，含 5% 自然增长）<br><strong>备货策略：</strong>建议按预测值的 115% 准备安全库存，重点关注 Top 10 型号';
+
+        function switchMonth(month) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+            if (month === 'overview') {
+                document.getElementById('overview').classList.add('active');
+            } else {
+                document.getElementById(month).classList.add('active');
+                document.querySelector('.month-btn.' + month).classList.add('active');
+            }
+        }
+
+        new Chart(document.getElementById('trendChart'), {
+            type: 'bar',
+            data: {
+                labels: monthlyData.map(d => d.month),
+                datasets: [{
+                    label: '销量（件）',
+                    data: monthlyData.map(d => d.quantity),
+                    backgroundColor: ['rgba(168, 237, 234, 0.8)', 'rgba(253, 203, 241, 0.8)', 'rgba(255, 236, 210, 0.8)', 'rgba(161, 140, 209, 0.8)'],
+                    borderColor: ['rgba(168, 237, 234, 1)', 'rgba(253, 203, 241, 1)', 'rgba(255, 236, 210, 1)', 'rgba(161, 140, 209, 1)'],
+                    borderWidth: 2
+                }, {
+                    label: '订单数',
+                    data: monthlyData.map(d => d.orders),
+                    type: 'line',
+                    borderColor: 'rgba(245, 87, 108, 1)',
+                    backgroundColor: 'rgba(245, 87, 108, 0.2)',
+                    borderWidth: 3,
+                    fill: false,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: { display: true, text: '1-4 月销量与订单趋势', font: { size: 16 } },
+                    legend: { display: true, position: 'top' }
+                },
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: '数量' } },
+                    x: { title: { display: true, text: '月份' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
